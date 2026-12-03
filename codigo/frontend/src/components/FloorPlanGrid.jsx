@@ -1,5 +1,6 @@
 import React from 'react';
 import { DoorOpen, Flame, Volume2, VolumeX, AlertTriangle, Sun } from 'lucide-react';
+import FloorPlan3D from './FloorPlan3D';
 
 export default function FloorPlanGrid({
   title,
@@ -9,6 +10,8 @@ export default function FloorPlanGrid({
   individual,
   evaluation,
   highlightColor = '#2563eb',
+  viewMode = '2d',
+  replayTrigger = 0,
 }) {
   if (!scenario || !individual || !evaluation) return null;
 
@@ -40,12 +43,19 @@ export default function FloorPlanGrid({
         </div>
       </div>
 
-      <div
-        className="floor-grid"
-        style={{
-          gridTemplateColumns: `repeat(${scenario.cols}, minmax(0, 1fr))`,
-        }}
-      >
+      {viewMode === '3d' ? (
+        <FloorPlan3D
+          scenario={scenario}
+          individual={individual}
+          replayTrigger={replayTrigger}
+        />
+      ) : (
+        <div
+          className="floor-grid"
+          style={{
+            gridTemplateColumns: `repeat(${scenario.cols}, minmax(0, 1fr))`,
+          }}
+        >
         {individual.grid_flat.map((areaId, cellIdx) => {
           const isCorridor = areaId < 0;
           const area = !isCorridor ? areaMap[areaId] : null;
@@ -132,7 +142,8 @@ export default function FloorPlanGrid({
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
 
       <div className="plan-metrics-grid">
         <div className="mini-metric">

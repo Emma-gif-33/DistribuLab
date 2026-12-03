@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Clock,
   Cpu,
+  Box,
 } from 'lucide-react';
 import {
   fetchScenarios,
@@ -26,6 +27,8 @@ export default function App() {
   const [scenarios, setScenarios] = useState([]);
   const [scenarioId, setScenarioId] = useState('base_12_4x4');
   const [activeTab, setActiveTab] = useState('plans');
+  const [planViewMode, setPlanViewMode] = useState('3d');
+  const [replayTrigger, setReplayTrigger] = useState(0);
 
   const [weights, setWeights] = useState({
     flow: 0.30,
@@ -432,6 +435,44 @@ export default function App() {
           {/* Pestaña 1: Top-3 Planos y Tabla */}
           {activeTab === 'plans' && gaResult && resultScenario && (
             <div className="stack-lg">
+              <div className="view-mode-bar">
+                <div className="view-mode-info">
+                  <strong>Visualización de los 3 mejores candidatos</strong>
+                  <span>
+                    {planViewMode === '3d'
+                      ? 'Modo 3D por etapas: 1) Plano base con ventanas y accesos → 2) Cubitos de áreas'
+                      : 'Modo 2D minimalista: cuadrícula ortogonal clásica'}
+                  </span>
+                </div>
+                <div className="view-mode-controls">
+                  {planViewMode === '3d' && (
+                    <button
+                      type="button"
+                      className="btn-replay-all"
+                      onClick={() => setReplayTrigger((n) => n + 1)}
+                    >
+                      <Play size={14} /> Reproducir secuencia (Plano → Cubitos)
+                    </button>
+                  )}
+                  <div className="segmented-toggle">
+                    <button
+                      type="button"
+                      className={planViewMode === '2d' ? 'seg-btn active' : 'seg-btn'}
+                      onClick={() => setPlanViewMode('2d')}
+                    >
+                      <LayoutGrid size={14} /> Vista 2D
+                    </button>
+                    <button
+                      type="button"
+                      className={planViewMode === '3d' ? 'seg-btn active' : 'seg-btn'}
+                      onClick={() => setPlanViewMode('3d')}
+                    >
+                      <Box size={14} /> Vista 3D
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <div className="plans-grid-3">
                 {gaResult.top_3.map((entry, idx) => {
                   const palette = ['#2563eb', '#0d9488', '#7c3aed'];
@@ -445,6 +486,8 @@ export default function App() {
                       individual={entry.individual}
                       evaluation={entry.evaluation}
                       highlightColor={palette[idx] || '#2563eb'}
+                      viewMode={planViewMode}
+                      replayTrigger={replayTrigger}
                     />
                   );
                 })}

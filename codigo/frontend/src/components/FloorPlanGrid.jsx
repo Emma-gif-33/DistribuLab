@@ -11,6 +11,7 @@ export default function FloorPlanGrid({
   evaluation,
   highlightColor = '#2563eb',
   viewMode = '2d',
+  detail3d = 'cubes',
   replayTrigger = 0,
 }) {
   if (!scenario || !individual || !evaluation) return null;
@@ -47,6 +48,7 @@ export default function FloorPlanGrid({
         <FloorPlan3D
           scenario={scenario}
           individual={individual}
+          detail3d={detail3d}
           replayTrigger={replayTrigger}
         />
       ) : (

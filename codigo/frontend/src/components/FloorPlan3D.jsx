@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RotateCcw, Play } from 'lucide-react';
+import { createAreaFigure3D } from './areaProps3D';
 
 function makeLabelSprite(text, bgColor, textColor = '#ffffff') {
   const canvas = document.createElement('canvas');
@@ -45,21 +46,25 @@ function makeLabelSprite(text, bgColor, textColor = '#ffffff') {
   return sprite;
 }
 
-function getOuterEdgeTransform(r, c, rows, cols, cellCenterX, cellCenterZ, halfCell) {
-  // Devuelve posición y rotación Y para colocar un elemento arquitectónico en el borde exterior de la celda
+function getOuterEdges(r, c, rows, cols, cellCenterX, cellCenterZ, halfCell) {
+  // Devuelve todos los bordes exteriores de una celda perimetral (1 en lados, 2 en esquinas)
+  const edges = [];
   if (r === 0) {
-    return { x: cellCenterX, z: cellCenterZ - halfCell, rotY: 0 };
+    edges.push({ side: 'N', x: cellCenterX, z: cellCenterZ - halfCell, rotY: 0 });
   }
   if (r === rows - 1) {
-    return { x: cellCenterX, z: cellCenterZ + halfCell, rotY: Math.PI };
+    edges.push({ side: 'S', x: cellCenterX, z: cellCenterZ + halfCell, rotY: Math.PI });
   }
   if (c === 0) {
-    return { x: cellCenterX - halfCell, z: cellCenterZ, rotY: Math.PI / 2 };
+    edges.push({ side: 'W', x: cellCenterX - halfCell, z: cellCenterZ, rotY: Math.PI / 2 });
   }
-  return { x: cellCenterX + halfCell, z: cellCenterZ, rotY: -Math.PI / 2 };
+  if (c === cols - 1) {
+    edges.push({ side: 'E', x: cellCenterX + halfCell, z: cellCenterZ, rotY: -Math.PI / 2 });
+  }
+  return edges;
 }
 
-function createDoorwayGroup(colorHex, labelText) {
+function createDoorwayGroup(colorHex, labelText, hasTransomWindow = false) {
   const group = new THREE.Group();
   const frameMat = new THREE.MeshStandardMaterial({
     color: colorHex,
@@ -88,9 +93,25 @@ function createDoorwayGroup(colorHex, labelText) {
 
   const sign = makeLabelSprite(labelText, colorHex, '#ffffff');
   sign.scale.set(0.68, 0.25, 1);
-  sign.position.set(0, 0.68, 0);
+  sign.position.set(0, hasTransomWindow ? 0.80 : 0.68, 0);
 
   group.add(leftPost, rightPost, lintel, threshold, sign);
+
+  if (hasTransomWindow) {
+    // Tragaluz azul integrado sobre el dintel cuando la puerta está en una celda con ventana
+    const transom = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.11, 0.04),
+      new THREE.MeshStandardMaterial({
+        color: '#7dd3fc',
+        transparent: true,
+        opacity: 0.65,
+        roughness: 0.1,
+      })
+    );
+    transom.position.set(0, 0.56, 0);
+    group.add(transom);
+  }
+
   return group;
 }
 
@@ -119,7 +140,12 @@ function createWindowGroup() {
   return group;
 }
 
-export default function FloorPlan3D({ scenario, individual, replayTrigger = 0 }) {
+export default function FloorPlan3D({
+  scenario,
+  individual,
+  detail3d = 'cubes',
+  replayTrigger = 0,
+}) {
   const mountRef = useRef(null);
   const resetCamRef = useRef(null);
   const replayRef = useRef(null);
@@ -226,38 +252,43 @@ export default function FloorPlan3D({ scenario, individual, replayTrigger = 0 })
       baseGroup.add(tileEdges);
     }
 
-    // Ventanas perimetrales
+    // Par de accesos primero para evitar traslapes con ventanas en el mismo borde
+    const windowSet = new Set(scenario.window_cells || []);
+    const occupiedDoorEdges = new Set();
+    const [entCell, exitCell] = individual.access_pair;
+
+    const placeDoor = (cellIdx, colorHex, labelText) => {
+      if (!cellCenters[cellIdx]) return;
+      const { r, c, cx, cz } = cellCenters[cellIdx];
+      const edges = getOuterEdges(r, c, rows, cols, cx, cz, cellSize * 0.52);
+      if (edges.length === 0) return;
+      const chosenEdge = edges[0];
+      occupiedDoorEdges.add(`${cellIdx}:${chosenEdge.side}`);
+      const needsIntegratedTransom = windowSet.has(cellIdx) && edges.length === 1;
+      const door = createDoorwayGroup(colorHex, labelText, needsIntegratedTransom);
+      door.position.set(chosenEdge.x, 0, chosenEdge.z);
+      door.rotation.y = chosenEdge.rotY;
+      baseGroup.add(door);
+    };
+
+    placeDoor(entCell, '#16a34a', 'ENTRADA');
+    placeDoor(exitCell, '#dc2626', 'SALIDA');
+
+    // Ventanas perimetrales (en esquinas con puerta usa el borde libre perpendicular; en borde único ya lleva tragaluz)
     (scenario.window_cells || []).forEach((cellIdx) => {
       const { r, c, cx, cz } = cellCenters[cellIdx];
-      const { x, z, rotY } = getOuterEdgeTransform(r, c, rows, cols, cx, cz, cellSize * 0.5);
+      const edges = getOuterEdges(r, c, rows, cols, cx, cz, cellSize * 0.5);
+      const freeEdge = edges.find((e) => !occupiedDoorEdges.has(`${cellIdx}:${e.side}`));
+      if (!freeEdge) return;
       const win = createWindowGroup();
-      win.position.set(x, 0, z);
-      win.rotation.y = rotY;
+      win.position.set(freeEdge.x, 0, freeEdge.z);
+      win.rotation.y = freeEdge.rotY;
       baseGroup.add(win);
     });
 
-    // Par de accesos (Entrada principal y Salida de emergencia)
-    const [entCell, exitCell] = individual.access_pair;
-    if (cellCenters[entCell]) {
-      const { r, c, cx, cz } = cellCenters[entCell];
-      const { x, z, rotY } = getOuterEdgeTransform(r, c, rows, cols, cx, cz, cellSize * 0.52);
-      const entDoor = createDoorwayGroup('#16a34a', 'ENTRADA');
-      entDoor.position.set(x, 0, z);
-      entDoor.rotation.y = rotY;
-      baseGroup.add(entDoor);
-    }
-    if (cellCenters[exitCell]) {
-      const { r, c, cx, cz } = cellCenters[exitCell];
-      const { x, z, rotY } = getOuterEdgeTransform(r, c, rows, cols, cx, cz, cellSize * 0.52);
-      const exitDoor = createDoorwayGroup('#dc2626', 'SALIDA');
-      exitDoor.position.set(x, 0, z);
-      exitDoor.rotation.y = rotY;
-      baseGroup.add(exitDoor);
-    }
-
     scene.add(baseGroup);
 
-    // === ETAPA 2: Cubitos abstractos de las áreas y losetas de pasillo ===
+    // === ETAPA 2: Áreas a organizar (Cubitos o Figuritas 3D) y losetas de pasillo ===
     const blocksGroup = new THREE.Group();
     const animatedBlocks = [];
 
@@ -281,28 +312,35 @@ export default function FloorPlan3D({ scenario, individual, replayTrigger = 0 })
         itemGroup.add(label);
       } else {
         const area = areaMap[areaId];
-        const cubeH = 0.54;
-        const cubeGeo = new THREE.BoxGeometry(0.76, cubeH, 0.76);
-        const cubeMat = new THREE.MeshStandardMaterial({
-          color: area.color,
-          roughness: 0.35,
-          metalness: 0.08,
-        });
-        const cube = new THREE.Mesh(cubeGeo, cubeMat);
-        cube.position.set(0, cubeH / 2 + 0.015, 0);
-        cube.castShadow = true;
-        cube.receiveShadow = true;
+        if (detail3d === 'props') {
+          const figGroup = createAreaFigure3D(area);
+          const label = makeLabelSprite(area.code, area.color, '#ffffff');
+          label.position.set(0, 0.72, 0);
+          itemGroup.add(figGroup, label);
+        } else {
+          const cubeH = 0.54;
+          const cubeGeo = new THREE.BoxGeometry(0.76, cubeH, 0.76);
+          const cubeMat = new THREE.MeshStandardMaterial({
+            color: area.color,
+            roughness: 0.35,
+            metalness: 0.08,
+          });
+          const cube = new THREE.Mesh(cubeGeo, cubeMat);
+          cube.position.set(0, cubeH / 2 + 0.015, 0);
+          cube.castShadow = true;
+          cube.receiveShadow = true;
 
-        const edges = new THREE.LineSegments(
-          new THREE.EdgesGeometry(cubeGeo),
-          new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 })
-        );
-        edges.position.copy(cube.position);
+          const edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(cubeGeo),
+            new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 })
+          );
+          edges.position.copy(cube.position);
 
-        const label = makeLabelSprite(area.code, area.color, '#ffffff');
-        label.position.set(0, cubeH + 0.24, 0);
+          const label = makeLabelSprite(area.code, area.color, '#ffffff');
+          label.position.set(0, cubeH + 0.24, 0);
 
-        itemGroup.add(cube, edges, label);
+          itemGroup.add(cube, edges, label);
+        }
       }
 
       itemGroup.position.set(cx, 0, cz);
@@ -363,7 +401,9 @@ export default function FloorPlan3D({ scenario, individual, replayTrigger = 0 })
         elapsed < 0.78
           ? 'Etapa 1: Plano base, ventanas y accesos'
           : placedCount < animatedBlocks.length
-          ? 'Etapa 2: Colocando cubitos de áreas...'
+          ? detail3d === 'props'
+            ? 'Etapa 2: Colocando figuritas 3D...'
+            : 'Etapa 2: Colocando cubitos de áreas...'
           : `Completo (${scenario.num_areas} áreas + ${scenario.num_corridors} pasillos)`;
 
       if (stageText !== lastStage) {
@@ -407,7 +447,7 @@ export default function FloorPlan3D({ scenario, individual, replayTrigger = 0 })
       });
       renderer.dispose();
     };
-  }, [scenario, individual]);
+  }, [scenario, individual, detail3d]);
 
   useEffect(() => {
     if (replayTrigger > 0 && replayRef.current) {

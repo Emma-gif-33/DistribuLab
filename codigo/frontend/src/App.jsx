@@ -28,6 +28,7 @@ export default function App() {
   const [scenarioId, setScenarioId] = useState('base_12_4x4');
   const [activeTab, setActiveTab] = useState('plans');
   const [planViewMode, setPlanViewMode] = useState('3d');
+  const [detail3d, setDetail3d] = useState('props');
   const [replayTrigger, setReplayTrigger] = useState(0);
 
   const [weights, setWeights] = useState({
@@ -440,19 +441,37 @@ export default function App() {
                   <strong>Visualización de los 3 mejores candidatos</strong>
                   <span>
                     {planViewMode === '3d'
-                      ? 'Modo 3D por etapas: 1) Plano base con ventanas y accesos → 2) Cubitos de áreas'
+                      ? 'Modo 3D por etapas: 1) Plano base con ventanas y accesos → 2) Áreas (Cubitos o Figuritas 3D)'
                       : 'Modo 2D minimalista: cuadrícula ortogonal clásica'}
                   </span>
                 </div>
                 <div className="view-mode-controls">
                   {planViewMode === '3d' && (
-                    <button
-                      type="button"
-                      className="btn-replay-all"
-                      onClick={() => setReplayTrigger((n) => n + 1)}
-                    >
-                      <Play size={14} /> Reproducir secuencia (Plano → Cubitos)
-                    </button>
+                    <>
+                      <div className="segmented-toggle">
+                        <button
+                          type="button"
+                          className={detail3d === 'cubes' ? 'seg-btn active' : 'seg-btn'}
+                          onClick={() => setDetail3d('cubes')}
+                        >
+                          Cubitos
+                        </button>
+                        <button
+                          type="button"
+                          className={detail3d === 'props' ? 'seg-btn active' : 'seg-btn'}
+                          onClick={() => setDetail3d('props')}
+                        >
+                          Figuritas 3D
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-replay-all"
+                        onClick={() => setReplayTrigger((n) => n + 1)}
+                      >
+                        <Play size={14} /> Reproducir secuencia
+                      </button>
+                    </>
                   )}
                   <div className="segmented-toggle">
                     <button
@@ -487,6 +506,7 @@ export default function App() {
                       evaluation={entry.evaluation}
                       highlightColor={palette[idx] || '#2563eb'}
                       viewMode={planViewMode}
+                      detail3d={detail3d}
                       replayTrigger={replayTrigger}
                     />
                   );

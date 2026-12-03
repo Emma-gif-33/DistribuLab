@@ -95,8 +95,8 @@ export default function FloorPlanGrid({
 
               {isCorridor ? (
                 <div className="cell-body corridor-body">
-                  <span className="corridor-code">PASILLO</span>
-                  <span className="corridor-desc">Zona de amortiguamiento</span>
+                  <span className="corridor-code">VACÍO</span>
+                  <span className="corridor-desc">Pasillo / libre paso</span>
                 </div>
               ) : (
                 <div className="cell-body">

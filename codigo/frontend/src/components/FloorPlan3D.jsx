@@ -306,7 +306,7 @@ export default function FloorPlan3D({
         corrMesh.receiveShadow = true;
         itemGroup.add(corrMesh);
 
-        const label = makeLabelSprite('PASILLO', '#475569', '#ffffff');
+        const label = makeLabelSprite('VACÍO', '#475569', '#ffffff');
         label.scale.set(0.62, 0.22, 1);
         label.position.set(0, 0.24, 0);
         itemGroup.add(label);
@@ -485,7 +485,7 @@ export default function FloorPlan3D({
         <span><i style={{ background: '#38bdf8' }} /> Ventana</span>
         <span><i style={{ background: '#16a34a' }} /> Entrada</span>
         <span><i style={{ background: '#dc2626' }} /> Salida Emerg.</span>
-        <span><i style={{ background: '#94a3b8' }} /> Pasillo</span>
+        <span><i style={{ background: '#94a3b8' }} /> Vacío (pasillo)</span>
       </div>
     </div>
   );

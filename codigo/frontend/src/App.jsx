@@ -579,6 +579,45 @@ export default function App() {
                   </table>
                 </div>
               </div>
+
+              {gaResult.viability_spectrum && gaResult.viability_spectrum.length === 3 && (
+                <div className="stack-lg">
+                  <div className="view-mode-bar">
+                    <div className="view-mode-info">
+                      <strong>Comparativa de Viabilidad: Mejor vs. Intermedio vs. Peor Evaluado</strong>
+                      <span>
+                        Contraste del espectro completo de soluciones evaluadas durante la ejecución para validar la mejora evolutiva.
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="plans-grid-3">
+                    {gaResult.viability_spectrum.map((entry) => {
+                      const tierStyle = {
+                        best: { color: '#16a34a', badge: 'Mejor', sub: 'Máxima aptitud encontrada' },
+                        median: { color: '#d97706', badge: 'Intermedio', sub: 'Solución cercana al punto medio' },
+                        worst: { color: '#dc2626', badge: 'Peor', sub: 'Peor distribución evaluada en la corrida' },
+                      }[entry.tier] || { color: '#2563eb', badge: entry.label, sub: '' };
+
+                      return (
+                        <FloorPlanGrid
+                          key={entry.tier}
+                          title={entry.label}
+                          subtitle={tierStyle.sub}
+                          badgeText={tierStyle.badge}
+                          scenario={resultScenario}
+                          individual={entry.individual}
+                          evaluation={entry.evaluation}
+                          highlightColor={tierStyle.color}
+                          viewMode={planViewMode}
+                          detail3d={detail3d}
+                          replayTrigger={replayTrigger}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -632,6 +671,45 @@ export default function App() {
                   </table>
                 </div>
               </div>
+
+              {gaResult.viability_spectrum && gaResult.viability_spectrum.length === 3 && (
+                <div className="stack-lg">
+                  <div className="view-mode-bar">
+                    <div className="view-mode-info">
+                      <strong>Comparativa de Viabilidad: Mejor vs. Intermedio vs. Peor Evaluado</strong>
+                      <span>
+                        Contraste del espectro completo de soluciones evaluadas durante la ejecución para validar la mejora evolutiva.
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="plans-grid-3">
+                    {gaResult.viability_spectrum.map((entry) => {
+                      const tierStyle = {
+                        best: { color: '#16a34a', badge: 'Mejor', sub: 'Máxima aptitud encontrada' },
+                        median: { color: '#d97706', badge: 'Intermedio', sub: 'Solución cercana al punto medio' },
+                        worst: { color: '#dc2626', badge: 'Peor', sub: 'Peor distribución evaluada en la corrida' },
+                      }[entry.tier] || { color: '#2563eb', badge: entry.label, sub: '' };
+
+                      return (
+                        <FloorPlanGrid
+                          key={entry.tier}
+                          title={entry.label}
+                          subtitle={tierStyle.sub}
+                          badgeText={tierStyle.badge}
+                          scenario={resultScenario}
+                          individual={entry.individual}
+                          evaluation={entry.evaluation}
+                          highlightColor={tierStyle.color}
+                          viewMode={planViewMode}
+                          detail3d={detail3d}
+                          replayTrigger={replayTrigger}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

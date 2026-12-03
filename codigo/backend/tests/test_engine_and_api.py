@@ -75,6 +75,9 @@ def test_flask_api_endpoints():
     data_opt = r_opt.get_json()
     assert len(data_opt["history"]) == 31
     assert len(data_opt["top_3"]) == 3
+    assert len(data_opt["viability_spectrum"]) == 3
+    b_fit, m_fit, w_fit = [v["evaluation"]["fitness"] for v in data_opt["viability_spectrum"]]
+    assert b_fit >= m_fit >= w_fit
 
     r_cmp = client.post(
         "/api/compare",

@@ -216,8 +216,11 @@ def run_genetic_algorithm(
     scored_pop = [(ind, evaluate_individual(ind, scenario, w)) for ind in population]
     total_evaluations = pop_size
 
-    # Archivo global para conservar los mejores individuos distintos vistos
+    # Archivo global para conservar los mejores individuos distintos vistos y espectro de viabilidad
     hall_of_fame = extract_distinct_top(scored_pop, scenario, limit=max(3, elite_count))
+    worst_seen: Tuple[Individual, EvaluationResult] = min(scored_pop, key=lambda x: x[1].fitness)
+    spectrum_pool: List[Tuple[Individual, EvaluationResult]] = list(scored_pop)
+    mid_gen = generations // 2
 
     history: List[Dict] = []
     optimum_reached_gen: Optional[int] = None
@@ -270,6 +273,12 @@ def run_genetic_algorithm(
         total_evaluations += len(new_children)
 
         scored_pop = next_scored
+        gen_worst = min(scored_pop, key=lambda x: x[1].fitness)
+        if gen_worst[1].fitness < worst_seen[1].fitness:
+            worst_seen = gen_worst
+        if gen == mid_gen or gen == generations:
+            spectrum_pool.extend(scored_pop)
+
         hall_of_fame = extract_distinct_top(
             hall_of_fame + scored_pop, scenario, limit=max(3, elite_count)
         )
@@ -291,6 +300,40 @@ def run_genetic_algorithm(
                 "rank": rank,
                 "individual": ind.to_dict(scenario),
                 "evaluation": detailed_ev.to_dict(),
+            }
+        )
+
+    # Espectro de viabilidad: Mejor, Intermedio (más cercano al punto medio) y Peor
+    best_ind, best_ev_raw = hall_of_fame[0]
+    worst_ind, worst_ev_raw = worst_seen
+    mid_target = (best_ev_raw.fitness + worst_ev_raw.fitness) / 2.0
+    excluded_keys = {
+        best_ind.phenotype_key(scenario.rows, scenario.cols),
+        worst_ind.phenotype_key(scenario.rows, scenario.cols),
+    }
+    mid_candidates = [
+        item for item in spectrum_pool
+        if item[0].phenotype_key(scenario.rows, scenario.cols) not in excluded_keys
+    ]
+    mid_ind, _ = (
+        min(mid_candidates, key=lambda x: abs(x[1].fitness - mid_target))
+        if mid_candidates
+        else (best_ind, best_ev_raw)
+    )
+
+    viability_spectrum = []
+    for tier, label, cand_ind in [
+        ("best", "Mejor Encontrado", best_ind),
+        ("median", "Nivel Intermedio", mid_ind),
+        ("worst", "Peor Evaluado", worst_ind),
+    ]:
+        ev_det = evaluate_individual(cand_ind, scenario, w, include_details=True)
+        viability_spectrum.append(
+            {
+                "tier": tier,
+                "label": label,
+                "individual": cand_ind.to_dict(scenario),
+                "evaluation": ev_det.to_dict(),
             }
         )
 
@@ -321,4 +364,5 @@ def run_genetic_algorithm(
         },
         "history": history,
         "top_3": top_3,
+        "viability_spectrum": viability_spectrum,
     }

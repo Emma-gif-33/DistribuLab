@@ -1,0 +1,300 @@
+\chapter{Nombre\_Corto: Nombre\_Largo}
+\section{Introducción}
+El proyecto \emph{"Nombre\_Largo"} o \emph{Nombre\_Corto} fue desarrollado como requisito para evidenciar las competencias adquiridas sobre los Algoritmos Genéticos  en el marco de la asignatura Fundamentos de Inteligencia Artificial de Ingeniería en Tecnologías de la Información e Innovación Digital de la Universidad Politécnica de Chiapas.
+
+\emph{Nombre\_Corto} resuelve una problemática real a través del uso del enfoque de algoritmos evolutivos, para resolver problemas no triviales de optimización.
+
+\section{Planteamiento del problema}
+\subsection{Contexto}
+Describir en uno o dos párrafos el contexto en el que se enmarca la problemática. Se deben resaltar que factores permiten mejorar la situación que plantea el problema (variables de decisión).
+
+Es imprescindible usar un diagrama descriptivo. Un  ejemplo de inserción y referenciado de figuras \ref{FIG_CONTEXTO01}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{imagenes/Wireless-propagation-simulation-software.png}
+    \caption{Efecto de la estructura del entorno en la propagación de una señal electromagnética, etc...}
+    \label{FIG_CONTEXTO01}
+\end{figure}
+
+\subsection{Problemática}
+\label{PAR_Problemática}
+Enunciar en uno o dos párrafos las situaciones adversas que implica el estatus actual del sistema o de no considerar las configuraciones óptimas del sistema o proceso. Se deben resaltar como se pueden medir las mejores configuraciones (Variable a optimizar).
+
+Es imprescindible usar un diagrama descriptivo.
+\clearpage
+\section{Propuesta de Solución}
+Con base a la problemática enunciada en el apartado \ref{PAR_Problemática}, la propuesta de solución consiste en el diseño de una sistema basado en heurísticas, más específicamente, una algoritmo genético.
+
+Se considera que al utilizar configuraciones de \emph{VariableDecision1}, \emph{VariableDecision2}, ..., y \emph{VariableDecisionN}, es posible lograr valores adecuados de \emph{VariableOptimizacion1}, ..., y \emph{VariableOptimizacionN} que optimizan de manera verificada el rendimiento del sistema.
+
+\subsection{Requerimientos y restricciones}
+Presentar un listado de requerimientos y restricciones propios del problema.
+
+Pueden apoyarse de una tabla.
+Si aplica, deben indicar los valores, ya sea con conjuntos en notación implícita o explícita. 
+
+\subsection{Análisis y Diseño}
+\subsubsection{Variables de Decisión}
+\label{PAR_VariablesDecision}
+Se identifican al menos $n \geq 3$ variables de decisión, según se describen en la tabla \ref{TBL_VariablesDecision}.
+
+\begin{table}[h]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|X|X|} 
+        \hline
+        \textbf{Identificador} & \textbf{Variable de Decisión} & \textbf{Descripción} & \textbf{Efecto}\\
+        \hline
+        $PosicionAntena$ & Ubicación GPS & La ubicación GPS en la cual se instalará la antena & cuando la ubicación es óptima, mejora la calidad del servicio, en caso contrario, puede generar interferencia.\\
+        \hline
+        $ModeloAntena$ & Modelo de antena  & Modelo de antena que se instalará, proviene de un catálogo real de antenas (base de conocimiento) & Cuando la antena es la óptima, mejora la calidad de la señal, en caso contrario, puede incrementar interferencias y mala calidad de servicio.\\
+         \hline
+    \end{tabularx}
+    \caption{Variables de decisión}
+    \label{TBL_VariablesDecision}
+\end{table}
+\subsubsection{Solución o Individuo}
+Indicar de manera explícita, cuál es la estructura de datos  utilizada y que permite establecer las diferentes configuraciones válidas del sistema. Así mismo, se debe explicitar si hay restricciones que deben observarse.
+
+Es imprescindible que se utilice un diagrama descriptivo de la estructura de datos y el significado de cada componente. 
+
+\subsubsection{Variables a optimizar}
+\label{PAR_VariablesOptimizar}
+Con base a las variables de decisión mencionadas en el apartado \ref{PAR_VariablesDecision}, se definieron al menos $m\geq 3$ variables a optimizar, según se describen en la tabla \ref{TBL_VariablesOptimizar}.
+\begin{table}[h]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|X|X|} 
+        \hline
+        \textbf{Identificador} & \textbf{Variable a Optimizar} & \textbf{Descripción} & \textbf{Variables de decisión involucradas}\\
+        \hline
+        $Costo$ & Costo de la instalación & Se determina calculando la sumatoria de los costos individuales de las antenas instaladas & Para su cálculo se toma en cuenta el costo de la antena según el catálogo.\\
+        \hline
+        $CalidadSeñal$ & Calidad de la señal  & Se determina utilizando simulaciones de rejilla de propagación de la señal electromagnética, la ubicación de las antenas y el modelo de antena, los valores de referencia son la media y la covarianza de la intensidad de la señal  & Para su cálculo se utiliza la ubicación de las antenas y el modelo de antena. Se ha tomado como referencia el artículo referenciado en \cite{grande2009simulacion} \\
+         \hline
+    \end{tabularx}
+    \caption{Variables a optimizar}
+    \label{TBL_VariablesOptimizar}
+\end{table}
+
+El costo se calcula a través de la ecuación \ref{EQ_VariableOptimizarCosto}.
+
+\begin{equation}
+    Costo = \sum_{a=1}^{a=|A|} \(Antena[a].Modelo.Costo \)
+    \label{EQ_VariableOptimizarCosto}
+\end{equation}
+Donde $A$ es el la lista de antenas instaladas, como recordatorio, se recalca que un modelo de antena puede repetirse en la configuración.
+
+Se busca que el $Costo$ sea \textbf{minimizado}.
+
+Presentar el resto de variables de optimizacion.
+
+\subsubsection{Objetivos de Optimización}
+Como resumen de las variables de optimización, mencionadas en el apartado \ref{PAR_VariablesOptimizar}, se presenta la tabla \ref{TBL_ObjetivosOptimizacion}.
+\begin{table}[h]
+    \centering
+    \begin{tabularx}{\textwidth}{|c|c|X|X|} 
+        \hline
+        \textbf{Identificador} & \textbf{Fórmula} & \textbf{Objetivo  de Optimización}&\textbf{Valores}\\
+        \hline
+        $Costo$ & Ec. \ref{EQ_VariableOptimizarCosto} & Minimizar& $Costo >= 0$\\
+        \hline
+        $CalidadSeñal$ & ajsadj & Maximizar.&$0 \leq CalidadSeñal \leq 100$\\
+        \hline
+    \end{tabularx}
+    \caption{Variables y objetivos de optimización.}
+    \label{TBL_ObjetivosOptimizacion}
+\end{table}
+\subsection{Base de conocimientos}
+El sistema diseñado usa una base de conocimiento (BD, Tablas, Jason, etc.) que se utiliza para definir escenarios, aplicar las reglas de los procesos o para encontrar el valor de las variables de optimización.
+
+\begin{itemize}
+    \item \textbf{Catálogo de antenas}: Es una tabla de datos, cada fila tiene información de un modelo de antenas disponibles en el mercado y las columnas enlistan los atributos. Los atributos importantes para el sistema son el modelo de la antena, el precio, el alcance, el consumo energético, entre otros. En el archivo \emph{CatalogoAntenas.CSV} se puede visualizar la información de las antenas.
+    \item \textbf{Otra Base de conocimientos}
+\end{itemize}
+\subsection{Función de Aptitud}
+Tomando como referencia la tabla \ref{TBL_ObjetivosOptimizacion}, las soluciones generadas por el Algoritmo Genético se evalúan con el objetivo de identificar cuál es mejor, con este fin se diseño la función de optimización (Ecuación \ref{EQ_FuncionAptitud}).
+\begin{equation}
+    Aptitud (Individuo) = \frac{1}{1+Costo(Individuo)}\times CalidadSeñal(Individuo)
+    \label{EQ_FuncionAptitud}
+\end{equation}
+Dado que el $Costo$ es una variable a minimizar, se debe tomar en cuenta que entre más grande sea, la solución codificada en el individuo es menos buena por lo que se propone que pase dividiendo, pero dado que el valor mínimo del costo es $0$, se le agrega un $1$ para evitar divisiones por $0$.
+\clearpage
+\section{Implementación}
+\subsection{Función de Aptitud}
+En el listado \ref{CODE::FuncionAptitud} se muestra la implementación de la función de aptitud, si se invocan métodos para calcular las variables objetivos deben agregarse como listados separados cada uno y ser referenciados en el texto.
+\begin{lstlisting}[language=Python, caption={Segmento de código que implementa la función de aptitud (Eq. \ref{EQ_FuncionAptitud}).},label={CODE::FuncionAptitud}]
+def FuncionAptitud(genl1,genl2):
+    m = len(genl1)
+    n = len(genl2)
+    M = None #to become the incidence matrix
+    VT = np.zeros((n*m,1), int)  #dummy variable
+    #compute the bitwise xor matrix
+    M1 = bitxormatrix(genl1)
+    M2 = np.triu(bitxormatrix(genl2),1) 
+    for i in range(m-1):
+        for j in range(i+1, m):
+            [r,c] = np.where(M2 == M1[i,j])
+            for k in range(len(r)):
+                VT[(i)*n + r[k]] = 1;
+                VT[(i)*n + c[k]] = 1;
+                VT[(j)*n + r[k]] = 1;
+                VT[(j)*n + c[k]] = 1;
+                if M is None:
+                    M = np.copy(VT)
+                else:
+                    M = np.concatenate((M, VT), 1)
+                VT = np.zeros((n*m,1), int)
+    return M
+\end{lstlisting}
+
+\subsection{Inicialización}
+Tomando en cuenta la naturaleza de la problemática que está resolviendo, explique qué procesos realiza en la inicialización.
+\begin{lstlisting}[language=Python, caption={Segmento de código que implementa la inicialización.},label={CODE::FuncionInicializacion}]
+def FuncionInicializacion(genl1,genl2):
+    m = len(genl1)
+    n = len(genl2)
+    M = None #to become the incidence matrix
+    VT = np.zeros((n*m,1), int)  #dummy variable
+    #compute the bitwise xor matrix
+    M1 = bitxormatrix(genl1)
+    M2 = np.triu(bitxormatrix(genl2),1) 
+    for i in range(m-1):
+        for j in range(i+1, m):
+            [r,c] = np.where(M2 == M1[i,j])
+            for k in range(len(r)):
+                VT[(i)*n + r[k]] = 1;
+                VT[(i)*n + c[k]] = 1;
+                VT[(j)*n + r[k]] = 1;
+                VT[(j)*n + c[k]] = 1;
+                if M is None:
+                    M = np.copy(VT)
+                else:
+                    M = np.concatenate((M, VT), 1)
+                VT = np.zeros((n*m,1), int)
+    return M
+\end{lstlisting}
+
+\subsection{Generación de parejas}
+Explique y justifique la estrategia de generación de parejas elegida.
+Es imprescindible que se apoye de un diagrama para explicar la estrategia.
+
+\begin{lstlisting}[language=Python, caption={Segmento de código que implementa la estrategia de generación de parejas.},label={CODE::FuncionEmparejamiento}]
+def FuncionEmparejamiento(genl1,genl2):
+    m = len(genl1)
+    n = len(genl2)
+    M = None #to become the incidence matrix
+    VT = np.zeros((n*m,1), int)  #dummy variable
+    #compute the bitwise xor matrix
+    M1 = bitxormatrix(genl1)
+    M2 = np.triu(bitxormatrix(genl2),1) 
+    for i in range(m-1):
+        for j in range(i+1, m):
+            [r,c] = np.where(M2 == M1[i,j])
+            for k in range(len(r)):
+                VT[(i)*n + r[k]] = 1;
+                VT[(i)*n + c[k]] = 1;
+                VT[(j)*n + r[k]] = 1;
+                VT[(j)*n + c[k]] = 1;
+                if M is None:
+                    M = np.copy(VT)
+                else:
+                    M = np.concatenate((M, VT), 1)
+                VT = np.zeros((n*m,1), int)
+    return M
+\end{lstlisting}
+\subsection{Cruza}
+Explique y justifique la estrategia de cruza de las parejas.
+Es imprescindible que se apoye de un diagrama para explicar la estrategia.
+\begin{lstlisting}[language=Python, caption={Segmento de código que implementa la cruza de las parejas.},label={CODE::FuncionCruza}]
+def FuncionCruza(genl1,genl2):
+    m = len(genl1)
+    n = len(genl2)
+    M = None #to become the incidence matrix
+    VT = np.zeros((n*m,1), int)  #dummy variable
+    #compute the bitwise xor matrix
+    M1 = bitxormatrix(genl1)
+    M2 = np.triu(bitxormatrix(genl2),1) 
+    for i in range(m-1):
+        for j in range(i+1, m):
+            [r,c] = np.where(M2 == M1[i,j])
+            for k in range(len(r)):
+                VT[(i)*n + r[k]] = 1;
+                VT[(i)*n + c[k]] = 1;
+                VT[(j)*n + r[k]] = 1;
+                VT[(j)*n + c[k]] = 1;
+                if M is None:
+                    M = np.copy(VT)
+                else:
+                    M = np.concatenate((M, VT), 1)
+                VT = np.zeros((n*m,1), int)
+    return M
+\end{lstlisting}
+\subsection{Mutación}
+Explique y justifique la estrategia de mutación de la descendencia.
+Es imprescindible que se apoye de un diagrama para explicar la estrategia.
+\begin{lstlisting}[language=Python, caption={Segmento de código que implementa la mutación de la descendencia.},label={CODE::FuncionMutacion}]
+def FuncionMutacion(genl1,genl2):
+    m = len(genl1)
+    n = len(genl2)
+    M = None #to become the incidence matrix
+    VT = np.zeros((n*m,1), int)  #dummy variable
+    #compute the bitwise xor matrix
+    M1 = bitxormatrix(genl1)
+    M2 = np.triu(bitxormatrix(genl2),1) 
+    for i in range(m-1):
+        for j in range(i+1, m):
+            [r,c] = np.where(M2 == M1[i,j])
+            for k in range(len(r)):
+                VT[(i)*n + r[k]] = 1;
+                VT[(i)*n + c[k]] = 1;
+                VT[(j)*n + r[k]] = 1;
+                VT[(j)*n + c[k]] = 1;
+                if M is None:
+                    M = np.copy(VT)
+                else:
+                    M = np.concatenate((M, VT), 1)
+                VT = np.zeros((n*m,1), int)
+    return M
+\end{lstlisting}
+\subsection{Poda}
+Explique y justifique la estrategia la poda de la población.
+Es imprescindible que se apoye de un diagrama para explicar la estrategia.
+\begin{lstlisting}[language=Python, caption={Segmento de código que implementa de la poda de la población.},label={CODE::FuncionPoda}]
+def FuncionPoda(genl1,genl2):
+    m = len(genl1)
+    n = len(genl2)
+    M = None #to become the incidence matrix
+    VT = np.zeros((n*m,1), int)  #dummy variable
+    #compute the bitwise xor matrix
+    M1 = bitxormatrix(genl1)
+    M2 = np.triu(bitxormatrix(genl2),1) 
+    for i in range(m-1):
+        for j in range(i+1, m):
+            [r,c] = np.where(M2 == M1[i,j])
+            for k in range(len(r)):
+                VT[(i)*n + r[k]] = 1;
+                VT[(i)*n + c[k]] = 1;
+                VT[(j)*n + r[k]] = 1;
+                VT[(j)*n + c[k]] = 1;
+                if M is None:
+                    M = np.copy(VT)
+                else:
+                    M = np.concatenate((M, VT), 1)
+                VT = np.zeros((n*m,1), int)
+    return M
+\end{lstlisting}
+\clearpage
+\section{Resultados}
+A continuación, se presentan los resultados obtenidos del sistema \emph{Nombre\_Corto}. Es importante mencionar que el sistema se ejecuta con diferentes escenarios con el fin de evaluar su rendimiento.
+
+Se presentan tres escenarios diferentes, para cada uno de estos se documenta:
+\begin{enumerate}
+    \item \textbf{Escenario}: En la interfaz gráfica principal, se le provee dos coordenadas GPS que delimitan el área donde se instalarán las antenas, así mismo, un mapa de obstáculos fijos en dicha delimitación, se carga un catálogo de antenas.
+    \item \textbf{Configuración del Algoritmo}: Se muestra una interfaz gráfica adicional, donde se configuran los parámetros del algoritmo como tamaño de población inicial y máxima, diversos umbrales de probabilidad, cantidad de generaciones, así como la posibilidad diversas estrategias implementadas para cada una de las etapas del AG.
+    \item \textbf{Salidas}
+    \begin{itemize}
+        \item \textbf{Gráfica de evolución de las variables de optimización}: Se presenta una figura que contiene una gráfica por cada variable a optimizar, se muestra el valor de la variable a optimizar del mejor individuo en cada iteración. Un ejemplo del tipo de figura solicitado lo pueden hallar en \url{https://alfredogutierrez.weebly.com/uploads/3/9/2/0/39203855/1418007758.png}.
+        \item  \textbf{Gráfica de evolución de la aptitud}: Se presenta una gráfica donde visualiza la aptitud del mejor y peor individuo, así como el promedio de la aptitud de todos los individuos antes de la poda. Esta gráfica ya la conocen.        
+        \item \textbf{Mejor individuo}: Se presenta la mejor solución encontrada en el formato salida adecuado al problema, puede agregarse más de una salida de esta categoría, el objetivo de esta categoría es que el resultado sea contundente. Esta depende de su problema, asegurense que sea lo más  explícita posible. \textcolor{red}{Este diagrama/tabla/gráfica/o lo que sea tiene mucho peso en la calificación.}
+    \end{itemize}
+\end{enumerate}

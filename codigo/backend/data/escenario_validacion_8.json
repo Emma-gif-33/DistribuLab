@@ -1,0 +1,392 @@
+{
+  "id": "validacion_8_3x3",
+  "name": "Validación Fuerza Bruta — Planta 3×3 (8 áreas + 1 pasillo)",
+  "description": "Instancia reducida de 8 áreas y 1 celda de pasillo en una cuadrícula de 3×3 con 8 celdas perimetrales (9! × 56 = 20,321,280 combinaciones totales), con óptimo global exacto verificable por fuerza bruta.",
+  "rows": 3,
+  "cols": 3,
+  "num_corridors": 1,
+  "perimeter_cells": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8
+  ],
+  "window_cells": [
+    0,
+    1,
+    2,
+    5,
+    8
+  ],
+  "window_penalty": 10.0,
+  "entrance_max_dist": 1,
+  "entrance_penalty_per_unit": 6.0,
+  "allow_brute_force": true,
+  "areas": [
+    {
+      "id": 0,
+      "code": "REC",
+      "name": "Recepción",
+      "category": "Atención",
+      "color": "#3B82F6",
+      "generates_noise": false,
+      "requires_silence": false,
+      "hazardous": false,
+      "needs_window": false,
+      "needs_entrance": true
+    },
+    {
+      "id": 1,
+      "code": "DIR",
+      "name": "Dirección",
+      "category": "Administrativa",
+      "color": "#6366F1",
+      "generates_noise": false,
+      "requires_silence": true,
+      "hazardous": false,
+      "needs_window": true,
+      "needs_entrance": false
+    },
+    {
+      "id": 2,
+      "code": "CUB",
+      "name": "Cubículos de investigación",
+      "category": "Académica",
+      "color": "#0EA5E9",
+      "generates_noise": false,
+      "requires_silence": true,
+      "hazardous": false,
+      "needs_window": true,
+      "needs_entrance": false
+    },
+    {
+      "id": 3,
+      "code": "CMP",
+      "name": "Laboratorio de cómputo",
+      "category": "Cómputo",
+      "color": "#14B8A6",
+      "generates_noise": false,
+      "requires_silence": false,
+      "hazardous": false,
+      "needs_window": false,
+      "needs_entrance": false
+    },
+    {
+      "id": 4,
+      "code": "SRV",
+      "name": "Sala de servidores",
+      "category": "Cómputo",
+      "color": "#0F766E",
+      "generates_noise": true,
+      "requires_silence": false,
+      "hazardous": true,
+      "needs_window": false,
+      "needs_entrance": false
+    },
+    {
+      "id": 5,
+      "code": "QMC",
+      "name": "Laboratorio de química",
+      "category": "Experimental",
+      "color": "#F59E0B",
+      "generates_noise": false,
+      "requires_silence": false,
+      "hazardous": true,
+      "needs_window": true,
+      "needs_entrance": false
+    },
+    {
+      "id": 6,
+      "code": "REA",
+      "name": "Almacén de reactivos",
+      "category": "Riesgo/Almacén",
+      "color": "#EF4444",
+      "generates_noise": false,
+      "requires_silence": false,
+      "hazardous": true,
+      "needs_window": false,
+      "needs_entrance": false
+    },
+    {
+      "id": 7,
+      "code": "PRO",
+      "name": "Taller de prototipos",
+      "category": "Experimental",
+      "color": "#F97316",
+      "generates_noise": true,
+      "requires_silence": false,
+      "hazardous": true,
+      "needs_window": false,
+      "needs_entrance": false
+    }
+  ],
+  "flow_matrix": [
+    [
+      0,
+      35,
+      30,
+      40,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      35,
+      0,
+      40,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      30,
+      40,
+      0,
+      70,
+      0,
+      55,
+      0,
+      45
+    ],
+    [
+      40,
+      0,
+      70,
+      0,
+      65,
+      0,
+      0,
+      35
+    ],
+    [
+      0,
+      0,
+      0,
+      65,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      55,
+      0,
+      0,
+      0,
+      85,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      85,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      45,
+      35,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "closeness_matrix": [
+    [
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      8,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      8,
+      0,
+      16,
+      0,
+      4,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      16,
+      0,
+      16,
+      0,
+      0,
+      4
+    ],
+    [
+      0,
+      0,
+      0,
+      16,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      16,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      16,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      4,
+      0,
+      2,
+      0,
+      0
+    ]
+  ],
+  "incompatibility_matrix": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      12,
+      18,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      12,
+      12,
+      16,
+      16
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      14,
+      0,
+      16,
+      18
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      12,
+      0
+    ],
+    [
+      0,
+      12,
+      14,
+      0,
+      0,
+      10,
+      14,
+      0
+    ],
+    [
+      12,
+      12,
+      0,
+      0,
+      10,
+      0,
+      0,
+      0
+    ],
+    [
+      18,
+      16,
+      16,
+      12,
+      14,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      16,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "manual_individual": {
+    "area_perm": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "access_pair": [
+      0,
+      8
+    ],
+    "corridor_cells": [
+      4
+    ]
+  }
+}
